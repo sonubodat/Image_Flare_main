@@ -117,15 +117,23 @@ def apply_adaptive_filter(image):
     # Check if the image is multichannel (color) or grayscale
     is_multichannel = img_arr.ndim == 3
 
-    # Use the 'multichannel' argument instead of 'channel_axis'
-    # and only apply it if the image is actually multichannel.
-    filtered_img = denoise_bilateral(
-        img_arr,
-        sigma_color=0.05,
-        sigma_spatial=15,
-        multichannel=is_multichannel,  # This is the corrected argument
-        rescale_sigma=True
-    )
+    # Try both old and new API versions of denoise_bilateral
+    try:
+        # Try new version (scikit-image >= 0.19)
+        filtered_img = denoise_bilateral(
+            img_arr,
+            sigma_color=0.05,
+            sigma_spatial=15,
+            channel_axis=-1 if is_multichannel else None
+        )
+    except TypeError:
+        # Fall back to old version (scikit-image < 0.19)
+        filtered_img = denoise_bilateral(
+            img_arr,
+            sigma_color=0.05,
+            sigma_spatial=15,
+            multichannel=is_multichannel
+        )
     return numpy_to_pil((filtered_img * 255))
 # --- Frequency Filters ---
 # Note: These are simplified implementations for demonstration.
